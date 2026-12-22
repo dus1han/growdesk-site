@@ -7,21 +7,35 @@ const origin = (process.env.SITE_URL ?? "").replace(/\/+$/, "");
 export const siteUrl = origin || undefined;
 export const indexable = /^https:\/\/[^/]+\.[^/]+/.test(origin) && !/^https:\/\/\d{1,3}(\.\d{1,3}){3}(:|\/|$)/.test(origin);
 
-/** Site-wide copy and destinations. Change the contact channel here only. */
+/** Site-wide copy and settings. Change destinations here, not in the components. */
 export const site = {
-  title: "GrowDesk — Turn Customer Relationships Into Growth",
+  title: "GrowDesk CRM — The AI-powered CRM that manages every customer touchpoint and grows lifetime value",
+  shareTitle: "GrowDesk CRM — the AI-powered CRM that grows customer lifetime value",
   description:
-    "GrowDesk is a CRM shaped around your business — customers, opportunities, appointments and follow-ups in one simple workspace.",
+    "GrowDesk is an AI-powered CRM that keeps customer data, follow-ups, bookings and payments in one place, connected with Growchat.",
+  tagline: "The AI-powered CRM that manages every customer touchpoint and grows lifetime value.",
+
   nav: [
-    { label: "Product", href: "#product" },
-    { label: "Features", href: "#features" },
-    { label: "Customise", href: "#customise" },
-    { label: "How it works", href: "#how" },
+    { label: "Modules", href: "#modules" },
+    { label: "GrowDesk AI", href: "#ai" },
+    { label: "Why GrowDesk", href: "#why" },
+    { label: "Pricing", href: "#pricing" },
+    { label: "FAQ", href: "#faq" },
   ],
-  /** Primary CTA — scrolls to the contact section. */
-  cta: { label: "Get in touch", href: "#contact" },
-  contact: {
-    // TODO(decision): confirm the contact channel before launch.
-    whatsapp: "https://wa.me/94759281696?text=" + encodeURIComponent("Hi, I'd like to know more about GrowDesk."),
+
+  /**
+   * Videos: a YouTube link, a Vimeo link, or a direct .mp4/.webm URL.
+   * Empty keeps the placeholder. "hero" sits next to the headline; "demo" is the product tour.
+   */
+  videos: { hero: "https://youtu.be/BYFhlwrsMDg", demo: "https://youtu.be/BYFhlwrsMDg" },
+
+  trial: {
+    /**
+     * Where trial signups go. Set to a form/CRM URL that accepts a JSON POST
+     * (name, business, email, whatsapp). While empty, the form opens WhatsApp
+     * with the details pre-filled so no signup is lost.
+     */
+    formEndpoint: "",
+    whatsapp: "94759281696",
   },
 } as const;

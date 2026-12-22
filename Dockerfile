@@ -1,17 +1,28 @@
 # syntax=docker/dockerfile:1
 #
-# GrowDesk marketing site. The live page is the static site in site/ (one
-# index.html plus images), served by nginx — no build step, no Node process.
-#
-# The earlier Next.js version (app/, components/) is kept in the repository but
-# is not built or served. To go back to it, restore the builder stage from git
-# history (commit 757a61d) and copy /app/out instead of site/.
+# GrowDesk marketing site. A static export (next.config.ts: output "export"),
+# so the runtime image is nginx serving files — no Node process in production.
 
-FROM nginx:1.29-alpine
-# Kept so `docker image inspect` shows the origin this image was deployed for
-# (remote-deploy.sh compares it against the repository variable).
+# --- build ------------------------------------------------------------------
+FROM node:24-alpine AS builder
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+
+# SITE_URL is baked into the exported HTML (canonical, og:url, robots), so it
+# is a build arg. Changing it means rebuilding, not restarting.
+ARG SITE_URL=""
+ENV SITE_URL=$SITE_URL
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npm run build
+
+# --- serve ------------------------------------------------------------------
+FROM nginx:1.29-alpine AS runner
+# Re-declared so `docker image inspect` shows what the image was built with
+# (remote-deploy.sh compares it against the current variable).
 ARG SITE_URL=""
 ENV SITE_URL=$SITE_URL
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
-COPY site/ /usr/share/nginx/html/
+COPY --from=builder /app/out /usr/share/nginx/html
 EXPOSE 3000

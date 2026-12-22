@@ -1,16 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { indexable, site, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   ...(siteUrl && { metadataBase: new URL(siteUrl), alternates: { canonical: "/" } }),
@@ -18,23 +12,23 @@ export const metadata: Metadata = {
   title: site.title,
   description: site.description,
   openGraph: {
-    title: site.title,
-    description: site.description,
+    title: site.shareTitle,
+    description: "Customer profiles, follow-ups, bookings and payments in one place, connected with Growchat.",
     type: "website",
-    ...(siteUrl && { url: "/" }),
     siteName: "GrowDesk",
+    ...(siteUrl && { url: "/", images: [{ url: "/img/calendar.webp", width: 1440, height: 900, alt: "GrowDesk booking calendar" }] }),
   },
-  twitter: { card: "summary_large_image", title: site.title, description: site.description },
+  twitter: { card: "summary_large_image", title: site.shareTitle, description: site.description },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050507",
-  colorScheme: "dark",
+  themeColor: "#4f46e5",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
+    <html lang="en" className={inter.variable}>
       <body>
         <SmoothScroll />
         {children}
