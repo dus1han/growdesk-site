@@ -140,7 +140,13 @@ export function PageMotion() {
       gsap
         .timeline({ scrollTrigger: { trigger: ".final", start: "top 80%", once: true }, defaults: { ease: ease.out } })
         .fromTo(".final", { clipPath: "inset(14% 10% 14% 10% round 30px)" }, { clipPath: "inset(0% 0% 0% 0% round 30px)", duration: 1.3, ease: "expo.inOut" })
-        .from(".final > *", { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.12 }, 0.6);
+        // Includes the button, which has a CSS transition: explicit end state + clearProps (see note at top).
+        .fromTo(
+          ".final > *",
+          { y: 30, autoAlpha: 0, transition: "none" },
+          { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.12, clearProps: "all" },
+          0.6,
+        );
 
       gsap.from(".fgrid > *", {
         y: 30,
