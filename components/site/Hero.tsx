@@ -31,7 +31,7 @@ export function Hero() {
           </div>
         </div>
         <div className="hero-media">
-          <VideoBox id="hero-video" className="hero-video" url={site.videos.hero} placeholder="Intro video: CRM and AI agents" />
+          <VideoBox id="hero-video" className="hero-video" url={site.videos.hero} placeholder="Intro video: CRM and AI agents" eager />
         </div>
       </div>
     </section>

@@ -15,6 +15,8 @@ const setScrollLocked = (locked: boolean) => window.dispatchEvent(new Event(lock
 export function TrialModal() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
+  const [fallback, setFallback] = useState("");
+  const [sending, setSending] = useState(false);
   const [sent, setSent] = useState<{ who: string; viaWhatsapp: boolean } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
@@ -22,6 +24,7 @@ export function TrialModal() {
   const show = useCallback(() => {
     lastFocus.current = document.activeElement as HTMLElement | null;
     setError("");
+    setFallback("");
     setSent(null);
     setOpen(true);
   }, []);
@@ -61,7 +64,9 @@ export function TrialModal() {
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sending) return;
     setError("");
+    setFallback("");
     const f = new FormData(e.currentTarget);
     if (f.get("company_website")) return; // spam trap
     const d: Fields = {
@@ -75,10 +80,10 @@ export function TrialModal() {
     if (d.whatsapp.replace(/\D/g, "").length < 7) return setError("Please enter a valid phone or WhatsApp number.");
 
     const who = d.name.split(" ")[0];
+    const msg = `Hi, I'd like to start a GrowDesk free trial.\nName: ${d.name}\nBusiness: ${d.business}\nEmail: ${d.email}\nPhone/WhatsApp: ${d.whatsapp}`;
+    const url = `https://wa.me/${site.trial.whatsapp}?text=${encodeURIComponent(msg)}`;
 
     if (!site.trial.formEndpoint) {
-      const msg = `Hi, I'd like to start a GrowDesk free trial.\nName: ${d.name}\nBusiness: ${d.business}\nEmail: ${d.email}\nPhone/WhatsApp: ${d.whatsapp}`;
-      const url = `https://wa.me/${site.trial.whatsapp}?text=${encodeURIComponent(msg)}`;
       const w = window.open(url, "_blank");
       if (w) w.opener = null;
       else location.href = url;
@@ -88,17 +93,23 @@ export function TrialModal() {
     }
 
     const form = e.currentTarget;
+    setSending(true);
     try {
       const r = await fetch(site.trial.formEndpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(d),
+        // Accept: JSON makes Formspree answer with a status instead of redirecting to its own page.
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ ...d, _subject: `GrowDesk free trial: ${d.business}` }),
       });
       if (!r.ok) throw new Error(String(r.status));
       setSent({ who, viaWhatsapp: false });
       form.reset();
     } catch {
-      setError("Something went wrong. Please try again.");
+      // Don't lose the lead: offer WhatsApp with the details already filled in.
+      setError("We couldn't send your details just now.");
+      setFallback(url);
+    } finally {
+      setSending(false);
     }
   }
 
@@ -152,10 +163,18 @@ export function TrialModal() {
               {error ? (
                 <div className="ferr" role="alert">
                   {error}
+                  {fallback ? (
+                    <>
+                      {" "}
+                      <a href={fallback} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", fontWeight: 600 }}>
+                        Send them on WhatsApp instead
+                      </a>
+                    </>
+                  ) : null}
                 </div>
               ) : null}
-              <button className="btn fsubmit" type="submit">
-                Start free trial →
+              <button className="btn fsubmit" type="submit" disabled={sending} aria-busy={sending}>
+                {sending ? "Sending…" : "Start free trial →"}
               </button>
               <p className="fine">
                 1-week free trial · Card required.

@@ -31,11 +31,12 @@ export const site = {
 
   trial: {
     /**
-     * Where trial signups go. Set to a form/CRM URL that accepts a JSON POST
-     * (name, business, email, whatsapp). While empty, the form opens WhatsApp
-     * with the details pre-filled so no signup is lost.
+     * Where trial signups go: a URL that accepts a JSON POST (name, business,
+     * email, whatsapp). Currently Formspree, which emails each signup. If this
+     * is emptied, the form falls back to opening WhatsApp with the details.
      */
-    formEndpoint: "",
-    whatsapp: "94759281696",
+    formEndpoint: "https://formspree.io/f/mwlbrgpb",
+    /** WhatsApp number (digits only, with country code): fallback when the endpoint fails or is unset. */
+    whatsapp: "971508836296",
   },
 } as const;
